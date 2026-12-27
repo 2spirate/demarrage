@@ -4,6 +4,10 @@ Petite app Mac pour choisir ce qui se lance au démarrage : apps ouvertes avec l
 
 *A small native macOS app to choose what launches at startup and see what each item costs. The interface is in French.*
 
+https://github.com/user-attachments/assets/f8ae5f04-b383-4ec3-a164-abf18f0362a3
+
+*Voix de synthèse. Les apps montrées et leurs chiffres sont fictifs.*
+
 - L'interrupteur active ou désactive un élément. Rien n'est supprimé, et l'effet vient au prochain démarrage.
 - `+` ajoute une app au démarrage.
 - Un point vert signale un élément en cours d'exécution.
