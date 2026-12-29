@@ -1,8 +1,8 @@
 # Démarrage
 
-Petite app Mac pour choisir ce qui se lance au démarrage : apps ouvertes avec la session, services de la session et services du système. Elle montre aussi l'impact de chacun.
+Petite app Mac pour choisir ce qui se lance au démarrage : apps ouvertes avec la session, services de la session et services du système. Elle montre aussi l'impact de chacun et la température du processeur.
 
-*A small native macOS app to choose what launches at startup and see what each item costs. The interface is in French.*
+*A small native macOS app to choose what launches at startup and see what each item costs, plus the CPU temperature. The interface is in French.*
 
 https://github.com/user-attachments/assets/f8ae5f04-b383-4ec3-a164-abf18f0362a3
 
@@ -12,6 +12,7 @@ https://github.com/user-attachments/assets/f8ae5f04-b383-4ec3-a164-abf18f0362a3
 - `+` ajoute une app au démarrage.
 - Un point vert signale un élément en cours d'exécution.
 - « Impact » donne la mémoire et le processeur utilisés. Un clic ouvre le détail.
+- La température moyenne du processeur s'affiche en bas de la fenêtre.
 - Les services du système demandent le mot de passe administrateur.
 - « Restes sans effet » : fichiers laissés par des apps désinstallées, que macOS ne peut pas lancer.
 
@@ -26,7 +27,7 @@ https://github.com/user-attachments/assets/f8ae5f04-b383-4ec3-a164-abf18f0362a3
 
 ## Installation
 
-Il faut un Mac Apple Silicon, macOS 14 ou plus récent et les outils de développement d'Apple (`xcode-select --install`).
+Il faut un Mac Intel ou Apple Silicon, macOS 14 ou plus récent et les outils de développement d'Apple (`xcode-select --install`).
 
 ```sh
 sh build.sh
@@ -35,9 +36,9 @@ open Démarrage.app
 
 Au premier lancement, macOS demande l'autorisation de contrôler « System Events » : c'est ce qui permet de lire et modifier la liste des apps ouvertes avec la session.
 
-Testée uniquement sur macOS 26. Du Swift natif, sans dépendance ni accès au réseau.
+Testée uniquement sur macOS 26 et Apple Silicon. La version Intel a été vérifiée avec Rosetta, pas sur un vrai Mac Intel : la température pourrait y être indisponible. Du Swift natif, sans dépendance ni accès au réseau.
 
-En ligne de commande : `Démarrage.app/Contents/MacOS/Demarrage --liste`, puis `--regler <identifiant> on|off`.
+En ligne de commande : `Démarrage.app/Contents/MacOS/Demarrage --liste` ou `--temperature`, puis `--regler <identifiant> on|off`.
 
 ## Licence
 

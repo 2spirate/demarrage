@@ -8,6 +8,8 @@ final class Magasin: ObservableObject {
     @Published var erreur: String?
     @Published var mesures = Impact.charger()   // y compris celles de la dernière fois
     @Published var enDirect: Set<String> = []
+    @Published var temperature: Double?
+    @Published var temperatureLue = false
 
     /// Mémoire totale des éléments activés qui tournent, sans compter deux fois une même app.
     var total: Double {
@@ -18,6 +20,8 @@ final class Magasin: ObservableObject {
 
     func mesurer() async {
         let liste = elements
+        temperature = await Task.detached { Temperature.shared.processeur() }.value
+        temperatureLue = true
         let m = await Task.detached { Impact.mesurer(liste) }.value
         mesures.merge(m) { $1 }
         enDirect = Set(m.keys)
@@ -223,11 +227,17 @@ struct Contenu: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             HStack {
-                Text("Les changements prennent effet au prochain démarrage.")
+                Text("Effet au prochain démarrage.").fixedSize()
                 if magasin.total > 0 {
                     Text("Éléments activés : \(Impact.memoire(magasin.total)) de mémoire").monospacedDigit()
                 }
                 Spacer()
+                if magasin.temperatureLue {
+                    Label(magasin.temperature.map { "Processeur : \(Int($0.rounded())) °C" } ?? "Température indisponible",
+                          systemImage: "thermometer.medium")
+                        .monospacedDigit().fixedSize()
+                        .help("Température moyenne du processeur, relue toutes les 5 secondes environ")
+                }
                 Button("Ouvrir les Réglages Système") {
                     NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")!)
                 }
@@ -265,8 +275,12 @@ struct Demarrage: App {
     }
 }
 
-// Mode texte : --liste, ou --regler <identifiant affiché par --liste> on|off
+// Mode texte : --temperature, --liste, ou --regler <identifiant affiché par --liste> on|off
 @MainActor func modeTexte(_ args: [String]) -> Never {
+    if args.contains("--temperature") {
+        print(Temperature.shared.processeur().map { "\(Int($0.rounded())) °C" } ?? "Température indisponible")
+        exit(0)
+    }
     do {
         let tous = try Launchd.lister() + Ouverture.lister()
         if let i = args.firstIndex(of: "--regler") {
@@ -292,7 +306,7 @@ struct Demarrage: App {
     }
 }
 
-if CommandLine.arguments.contains(where: { ["--liste", "--regler"].contains($0) }) {
+if CommandLine.arguments.contains(where: { ["--temperature", "--liste", "--regler"].contains($0) }) {
     MainActor.assumeIsolated { modeTexte(CommandLine.arguments) }
 }
 Demarrage.main()
